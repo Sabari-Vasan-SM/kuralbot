@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
 
-/// Smooth pulsing placeholder block matching the Stitch surface palette.
-class SkeletonBox extends StatefulWidget {
-  const SkeletonBox({
-    super.key,
-    this.width,
-    required this.height,
-    this.borderRadius = 10,
-  });
+class _SkeletonPulseScope extends InheritedNotifier<AnimationController> {
+  const _SkeletonPulseScope({
+    required AnimationController controller,
+    required super.child,
+  }) : super(notifier: controller);
 
-  final double? width;
-  final double height;
-  final double borderRadius;
-
-  @override
-  State<SkeletonBox> createState() => _SkeletonBoxState();
+  static AnimationController? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<_SkeletonPulseScope>()
+        ?.notifier;
+  }
 }
 
-class _SkeletonBoxState extends State<SkeletonBox>
+/// Provides a single shared pulse [AnimationController] for descendant
+/// [SkeletonBox] widgets, avoiding per-box ticker overhead.
+class SkeletonPulse extends StatefulWidget {
+  const SkeletonPulse({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<SkeletonPulse> createState() => _SkeletonPulseState();
+}
+
+class _SkeletonPulseState extends State<SkeletonPulse>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -38,14 +45,60 @@ class _SkeletonBoxState extends State<SkeletonBox>
 
   @override
   Widget build(BuildContext context) {
+    return _SkeletonPulseScope(
+      controller: _controller,
+      child: widget.child,
+    );
+  }
+}
+
+/// Smooth pulsing placeholder block matching the Stitch surface palette.
+class SkeletonBox extends StatefulWidget {
+  const SkeletonBox({
+    super.key,
+    this.width,
+    required this.height,
+    this.borderRadius = 10,
+  });
+
+  final double? width;
+  final double height;
+  final double borderRadius;
+
+  @override
+  State<SkeletonBox> createState() => _SkeletonBoxState();
+}
+
+class _SkeletonBoxState extends State<SkeletonBox>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _localController;
+
+  @override
+  void dispose() {
+    _localController?.dispose();
+    super.dispose();
+  }
+
+  AnimationController _resolveController(BuildContext context) {
+    final shared = _SkeletonPulseScope.maybeOf(context);
+    if (shared != null) return shared;
+    return _localController ??= AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final baseColor = colorScheme.surfaceContainer;
     final highlightColor = colorScheme.surfaceContainerHigh;
+    final controller = _resolveController(context);
 
     return AnimatedBuilder(
-      animation: _controller,
+      animation: controller,
       builder: (context, _) {
-        final t = Curves.easeInOut.transform(_controller.value);
+        final t = Curves.easeInOut.transform(controller.value);
         return Container(
           width: widget.width,
           height: widget.height,
@@ -67,8 +120,9 @@ class DailyKuralSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.all(24),
+    return SkeletonPulse(
+      child: Container(
+        padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
@@ -113,6 +167,7 @@ class DailyKuralSkeleton extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -402,22 +457,24 @@ class RandomKuralSheetSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SkeletonBox(width: 150, height: 14, borderRadius: 7),
-          SizedBox(height: 14),
-          SkeletonBox(width: double.infinity, height: 20, borderRadius: 8),
-          SizedBox(height: 8),
-          SkeletonBox(width: 210, height: 20, borderRadius: 8),
-          SizedBox(height: 16),
-          SkeletonBox(width: double.infinity, height: 14, borderRadius: 7),
-          SizedBox(height: 8),
-          SkeletonBox(width: 240, height: 14, borderRadius: 7),
-        ],
+    return const SkeletonPulse(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkeletonBox(width: 150, height: 14, borderRadius: 7),
+            SizedBox(height: 14),
+            SkeletonBox(width: double.infinity, height: 20, borderRadius: 8),
+            SizedBox(height: 8),
+            SkeletonBox(width: 210, height: 20, borderRadius: 8),
+            SizedBox(height: 16),
+            SkeletonBox(width: double.infinity, height: 14, borderRadius: 7),
+            SizedBox(height: 8),
+            SkeletonBox(width: 240, height: 14, borderRadius: 7),
+          ],
+        ),
       ),
     );
   }

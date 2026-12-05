@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -61,6 +63,22 @@ class SettingsScreen extends ConsumerWidget {
     final picked = await showTimePicker(
       context: context,
       initialTime: initial,
+      builder: (pickerContext, child) {
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => Navigator.of(pickerContext).maybePop(),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            if (child != null) Center(child: child),
+          ],
+        );
+      },
     );
     if (picked != null) {
       await ref
@@ -147,6 +165,23 @@ class SettingsScreen extends ConsumerWidget {
                           const SizedBox(height: 14),
                           SegmentedButton<ThemeMode>(
                             showSelectedIcon: false,
+                            style: ButtonStyle(
+                              backgroundColor: WidgetStateProperty.resolveWith(
+                                (states) =>
+                                    states.contains(WidgetState.selected)
+                                        ? AppTheme.accentMint
+                                        : colorScheme.surface,
+                              ),
+                              foregroundColor: WidgetStateProperty.resolveWith(
+                                (states) =>
+                                    states.contains(WidgetState.selected)
+                                        ? AppTheme.onAccentMint
+                                        : colorScheme.onSurface,
+                              ),
+                              side: WidgetStatePropertyAll(
+                                BorderSide(color: colorScheme.outlineVariant),
+                              ),
+                            ),
                             segments: const [
                               ButtonSegment<ThemeMode>(
                                 value: ThemeMode.light,
@@ -221,6 +256,8 @@ class SettingsScreen extends ConsumerWidget {
                                 const SizedBox(width: 12),
                                 Switch(
                                   value: settings.dailyNotificationEnabled,
+                                  activeThumbColor: AppTheme.onAccentMint,
+                                  activeTrackColor: AppTheme.accentMint,
                                   onChanged: (enabled) async {
                                     await notifier
                                         .setDailyNotification(enabled);
@@ -310,6 +347,16 @@ class SettingsScreen extends ConsumerWidget {
                                           label: Text(preset.label),
                                           selected: isSelected,
                                           showCheckmark: false,
+                                          selectedColor: AppTheme.accentMint,
+                                          labelStyle: theme.textTheme.labelLarge
+                                              ?.copyWith(
+                                            fontWeight: isSelected
+                                                ? FontWeight.w600
+                                                : FontWeight.w500,
+                                            color: isSelected
+                                                ? AppTheme.onAccentMint
+                                                : colorScheme.onSurface,
+                                          ),
                                           onSelected: (_) async {
                                             await notifier.setReminderTime(
                                               preset.value,

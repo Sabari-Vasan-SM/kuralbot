@@ -26,7 +26,7 @@ class VariableBlur extends StatelessWidget {
     this.dimmingTintColor,
     this.dimmingAlpha = 0.72,
     this.dimmingFullColorInset = 0.35,
-    this.steps = 6,
+    this.steps = 4,
   });
 
   final VariableBlurDirection direction;

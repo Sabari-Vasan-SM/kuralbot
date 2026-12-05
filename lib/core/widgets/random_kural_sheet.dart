@@ -10,13 +10,10 @@ import 'stitch_ui.dart';
 
 /// Shows a Stitch-styled centered popup dialog displaying a random Kural.
 Future<void> showRandomKuralSheet(BuildContext context) {
-  return showGeneralDialog<void>(
+  return showBlurredDialog<void>(
     context: context,
-    barrierDismissible: true,
     barrierLabel: 'Random Kural',
-    barrierColor: Colors.black.withValues(alpha: 0.45),
-    transitionDuration: const Duration(milliseconds: 260),
-    pageBuilder: (dialogContext, _, _) {
+    builder: (dialogContext) {
       final colorScheme = Theme.of(dialogContext).colorScheme;
       return Center(
         child: Padding(
@@ -33,20 +30,6 @@ Future<void> showRandomKuralSheet(BuildContext context) {
               child: const _RandomKuralSheetContent(),
             ),
           ),
-        ),
-      );
-    },
-    transitionBuilder: (context, animation, _, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
-          child: child,
         ),
       );
     },

@@ -97,7 +97,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               sectionsAsync.when(
                 loading: () => const Column(
                   children: [
-                    SectionsListSkeleton(),
+                    SkeletonPulse(
+                      child: SkeletonBox(
+                        width: double.infinity,
+                        height: 60,
+                        borderRadius: 18,
+                      ),
+                    ),
                     SizedBox(height: 24),
                     ChaptersListSkeleton(),
                   ],
@@ -119,20 +125,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // 3 stacked division cards
-                      for (var i = 0; i < sections.length; i++) ...[
-                        _DivisionCard(
-                          section: sections[i],
-                          isActive: sections[i].id == activeSection.id,
-                          onTap: () {
-                            setState(() {
-                              _selectedSectionId = sections[i].id;
-                              _selectedChapter = null;
-                            });
-                          },
-                        ),
-                        if (i < sections.length - 1) const SizedBox(height: 12),
-                      ],
+                      _SlidingDivisionSelector(
+                        sections: sections,
+                        selectedSectionId: activeSection.id,
+                        onSelected: (sectionId) {
+                          setState(() {
+                            _selectedSectionId = sectionId;
+                            _selectedChapter = null;
+                          });
+                        },
+                      ),
                       const SizedBox(height: 24),
 
                       // Chapters list or inline 10-Kural drill-down
@@ -166,70 +168,127 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 }
 
-class _DivisionCard extends StatelessWidget {
-  const _DivisionCard({
-    required this.section,
-    required this.isActive,
-    required this.onTap,
+class _SlidingDivisionSelector extends StatelessWidget {
+  const _SlidingDivisionSelector({
+    required this.sections,
+    required this.selectedSectionId,
+    required this.onSelected,
   });
 
-  final Section section;
-  final bool isActive;
-  final VoidCallback onTap;
+  final List<Section> sections;
+  final int selectedSectionId;
+  final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final kuralsCount = section.lastKural - section.firstKural + 1;
-    final chaptersCount = (kuralsCount / 10).round();
+    final selectedIndex = sections
+        .indexWhere((s) => s.id == selectedSectionId)
+        .clamp(0, sections.length - 1);
+    final alignmentX = sections.length <= 1
+        ? 0.0
+        : -1.0 + (2.0 * selectedIndex / (sections.length - 1));
+    const thumbColor = AppTheme.accentMint;
 
-    return Material(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 72),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isActive ? colorScheme.primary : colorScheme.outlineVariant,
-              width: isActive ? 2 : 1,
-            ),
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${section.ta} – ${section.en}',
-                      style: AppTheme.tamilTitleStyle(context),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$chaptersCount Chapters • $kuralsCount Kurals',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment(alignmentX, 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / sections.length,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: thumbColor,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: thumbColor.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              Icon(
-                Icons.arrow_forward_rounded,
-                color: isActive
-                    ? colorScheme.secondary
-                    : colorScheme.onSurfaceVariant,
-              ),
-            ],
+            ),
           ),
-        ),
+          Row(
+            children: sections.map((section) {
+              final isSelected = section.id == selectedSectionId;
+              return Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: '${section.ta} ${section.en}',
+                  child: InkWell(
+                    onTap: () => onSelected(section.id),
+                    borderRadius: BorderRadius.circular(14),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            section.ta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: AppTheme.tamilLabelStyle(
+                              context,
+                              color: isSelected
+                                  ? AppTheme.onAccentMint
+                                  : colorScheme.onSurface,
+                            ).copyWith(
+                              fontSize: 12.5,
+                              height: 1.25,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            section.en,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontSize: 11,
+                              height: 1.15,
+                              color: isSelected
+                                  ? AppTheme.onAccentMint
+                                      .withValues(alpha: 0.82)
+                                  : colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }

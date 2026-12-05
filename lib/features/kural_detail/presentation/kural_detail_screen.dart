@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/skeleton_loading.dart';
 import '../../../core/widgets/stitch_ui.dart';
+import '../../../core/widgets/variable_blur.dart';
 import '../../../data/models/kural.dart';
 import '../../bookmarks/providers/bookmarks_providers.dart';
 import '../../profile/providers/profile_providers.dart';
@@ -96,145 +98,42 @@ class _KuralDetailScreenState extends ConsumerState<KuralDetailScreen> {
       );
   }
 
-  void _showShareSheet(BuildContext context, Kural kural) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+  Future<void> _shareKural(BuildContext context, Kural kural) async {
     final coupletText = kural.kural.take(2).join('\n');
     final shareText = [
-      'குறள் ${kural.number}',
+      'குறள் ${kural.number} • ${kural.chapter.ta}',
       coupletText,
       if (kural.meaning.en.trim().isNotEmpty) kural.meaning.en.trim(),
       'Shared via KuralBot',
     ].join('\n\n');
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: colorScheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Share Kural',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Close',
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                      icon: Icon(
-                        Icons.close,
-                        size: 20,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: theme.scaffoldBackgroundColor,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: colorScheme.outlineVariant),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'குறள் ${kural.number}',
-                        style: AppTheme.tamilLabelStyle(
-                          sheetContext,
-                          color: colorScheme.secondary,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        coupletText,
-                        style: AppTheme.tamilKuralSmStyle(sheetContext),
-                      ),
-                      if (kural.meaning.en.trim().isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          kural.meaning.en.trim(),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            height: 22 / 14,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      Text(
-                        'Shared via KuralBot',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.secondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: shareText));
-                    if (!sheetContext.mounted) return;
-                    Navigator.of(sheetContext).pop();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        const SnackBar(
-                          content: Text('Copied to clipboard'),
-                          duration: Duration(seconds: 2),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary,
-                    minimumSize: const Size(double.infinity, 48),
-                    shape: const StadiumBorder(),
-                    textStyle: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  icon: const Icon(Icons.content_copy, size: 18),
-                  label: const Text('Copy Text'),
-                ),
-              ],
+    final box = context.findRenderObject() as RenderBox?;
+    final origin =
+        box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: shareText,
+          subject: 'குறள் ${kural.number} • ${kural.chapter.ta}',
+          sharePositionOrigin: origin,
+        ),
+      );
+    } on MissingPluginException {
+      await Clipboard.setData(ClipboardData(text: shareText));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Copied to clipboard (full app rebuild required for share sheet)',
             ),
+            duration: Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
           ),
         );
-      },
-    );
+    }
   }
 
   @override
@@ -295,7 +194,7 @@ class _KuralDetailScreenState extends ConsumerState<KuralDetailScreen> {
                               tooltip: 'Share Kural',
                               onPressed: loadedKural == null
                                   ? null
-                                  : () => _showShareSheet(context, loadedKural),
+                                  : () => _shareKural(context, loadedKural),
                             ),
                           ],
                         ),
@@ -323,6 +222,20 @@ class _KuralDetailScreenState extends ConsumerState<KuralDetailScreen> {
               ),
             ),
             Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: MediaQuery.paddingOf(context).bottom + 64,
+              child: VariableBlur(
+                direction: VariableBlurDirection.up,
+                maximumBlurRadius: 16,
+                blurMaximumRadiusInset: 0.4,
+                dimmingTintColor: Theme.of(context).scaffoldBackgroundColor,
+                dimmingAlpha: 0.85,
+                dimmingFullColorInset: 0.4,
+              ),
+            ),
+            Positioned(
               left: 20,
               right: 20,
               bottom: 16,
@@ -335,6 +248,29 @@ class _KuralDetailScreenState extends ConsumerState<KuralDetailScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _copyKural(Kural kural) async {
+    final text = StringBuffer()
+      ..writeln('குறள் ${kural.number} • ${kural.chapter.ta}')
+      ..writeln()
+      ..writeln(kural.kural.join('\n'));
+    if (kural.meaning.en.trim().isNotEmpty) {
+      text
+        ..writeln()
+        ..writeln(kural.meaning.en.trim());
+    }
+    await Clipboard.setData(ClipboardData(text: text.toString().trim()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Copied to clipboard'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   Widget _buildContent(BuildContext context, Kural kural) {
@@ -360,12 +296,35 @@ class _KuralDetailScreenState extends ConsumerState<KuralDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  chapterLabel,
-                  style: AppTheme.tamilLabelStyle(
-                    context,
-                    color: colorScheme.secondary,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        chapterLabel,
+                        style: AppTheme.tamilLabelStyle(
+                          context,
+                          color: colorScheme.secondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      onPressed: () => _copyKural(kural),
+                      tooltip: 'Copy Kural',
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      icon: Icon(
+                        Icons.content_copy_rounded,
+                        size: 18,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 SelectableText(

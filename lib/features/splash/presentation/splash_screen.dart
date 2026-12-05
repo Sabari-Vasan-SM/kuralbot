@@ -111,6 +111,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                                       child: Image.asset(
                                         'assets/splash_avatar.png',
                                         fit: BoxFit.contain,
+                                        cacheWidth: 600,
                                         semanticLabel:
                                             'Thiruvalluvar illustration',
                                       ),
@@ -145,6 +146,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                                           'assets/screen.jpeg',
                                           width: 48,
                                           height: 48,
+                                          cacheWidth: 144,
+                                          cacheHeight: 144,
                                           fit: BoxFit.cover,
                                           semanticLabel: 'KuralBot App Icon',
                                         ),

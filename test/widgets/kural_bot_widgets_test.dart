@@ -335,6 +335,12 @@ void main() {
       expect(find.text('அறத்துப்பால் • Virtue'), findsAtLeastNWidgets(1));
       expect(find.text('பொருட்பால் • Wealth'), findsAtLeastNWidgets(1));
       expect(find.text('காமத்துப்பால் • Love'), findsAtLeastNWidgets(1));
+
+      // Opening Edit Profile sheet should render TextField without Material errors.
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
     });
   });
 
@@ -391,20 +397,20 @@ void main() {
 
       final opacityFinder = find.ancestor(
         of: find.byIcon(Icons.search_rounded),
-        matching: find.byType(AnimatedOpacity),
+        matching: find.byType(Opacity),
       );
       expect(opacityFinder, findsOneWidget);
-      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 1.0);
+      expect(tester.widget<Opacity>(opacityFinder).opacity, 1.0);
 
       // Scroll down (swipe up) to trigger compact mode.
       await tester.drag(find.byType(ListView).first, const Offset(0, -300));
       await tester.pumpAndSettle();
-      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 0.0);
+      expect(tester.widget<Opacity>(opacityFinder).opacity, 0.0);
 
       // Scroll up (swipe down) to restore expanded mode.
       await tester.drag(find.byType(ListView).first, const Offset(0, 300));
       await tester.pumpAndSettle();
-      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 1.0);
+      expect(tester.widget<Opacity>(opacityFinder).opacity, 1.0);
 
       // Navigate to Bookmarks, back to Home, back to Bookmarks, then to Explore.
       await tester.tap(find.bySemanticsLabel('Bookmarks'));

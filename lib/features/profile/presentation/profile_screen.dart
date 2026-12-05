@@ -13,15 +13,15 @@ class ProfileScreen extends ConsumerWidget {
   static const List<_InterestOption> _interests = [
     _InterestOption(
       key: 'aram',
-      chipLabel: 'அறத்துப்பால் • Virtue',
+      chipLabel: 'Virtue',
     ),
     _InterestOption(
       key: 'porul',
-      chipLabel: 'பொருட்பால் • Wealth',
+      chipLabel: 'Wealth',
     ),
     _InterestOption(
       key: 'inbam',
-      chipLabel: 'காமத்துப்பால் • Love',
+      chipLabel: 'Love',
     ),
   ];
 
@@ -38,11 +38,9 @@ class ProfileScreen extends ConsumerWidget {
     WidgetRef ref,
     ProfileState profile,
   ) {
-    return showModalBottomSheet<void>(
+    return showBlurredBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      barrierLabel: 'Edit Profile',
       builder: (sheetContext) => _EditProfileSheet(
         initialName: profile.name,
         initialCommentary: profile.preferredCommentary,
@@ -153,22 +151,14 @@ class ProfileScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _interests.map((option) {
-                        final isSelected =
-                            option.key == profile.interestSection;
-                        return _InterestChip(
-                          label: option.chipLabel,
-                          selected: isSelected,
-                          onTap: () {
-                            ref
-                                .read(profileProvider.notifier)
-                                .setInterestSection(option.key);
-                          },
-                        );
-                      }).toList(),
+                    _SlidingInterestSelector(
+                      options: _interests,
+                      selectedKey: profile.interestSection,
+                      onSelected: (key) {
+                        ref
+                            .read(profileProvider.notifier)
+                            .setInterestSection(key);
+                      },
                     ),
                     const SizedBox(height: 24),
                     Row(
@@ -400,6 +390,103 @@ class _StatColumn extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SlidingInterestSelector extends StatelessWidget {
+  const _SlidingInterestSelector({
+    required this.options,
+    required this.selectedKey,
+    required this.onSelected,
+  });
+
+  final List<_InterestOption> options;
+  final String selectedKey;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final selectedIndex = options
+        .indexWhere((o) => o.key == selectedKey)
+        .clamp(0, options.length - 1);
+    final alignmentX =
+        options.length <= 1 ? 0.0 : -1.0 + (2.0 * selectedIndex / (options.length - 1));
+    const thumbColor = AppTheme.accentMint;
+
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment(alignmentX, 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / options.length,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: thumbColor,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: thumbColor.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: options.map((option) {
+              final isSelected = option.key == selectedKey;
+              return Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: option.chipLabel,
+                  child: InkWell(
+                    onTap: () => onSelected(option.key),
+                    borderRadius: BorderRadius.circular(14),
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        style: (theme.textTheme.labelLarge ?? const TextStyle())
+                            .copyWith(
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w500,
+                          color: isSelected
+                              ? AppTheme.onAccentMint
+                              : colorScheme.onSurface,
+                        ),
+                        child: Text(option.chipLabel),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,7 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme/app_theme.dart';
+import '../../features/profile/providers/profile_providers.dart';
 import '../../features/settings/providers/settings_providers.dart';
 
 /// 40x40 circular icon button with surface background and 1px outlineVariant border.
@@ -80,18 +84,165 @@ class ThemeToggleButton extends ConsumerWidget {
   }
 }
 
-/// Circular header button that opens the user's Profile screen.
-class ProfileHeaderButton extends StatelessWidget {
+/// Circular header button displaying the user's profile initials avatar.
+class ProfileHeaderButton extends ConsumerWidget {
   const ProfileHeaderButton({super.key});
 
+  String _initials(String rawName) {
+    final trimmed = rawName.trim();
+    if (trimmed.isEmpty) return 'தி';
+    final parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      final first = String.fromCharCode(parts[0].runes.first).toUpperCase();
+      final second = String.fromCharCode(parts[1].runes.first).toUpperCase();
+      return '$first$second';
+    }
+    return String.fromCharCode(parts[0].runes.first).toUpperCase();
+  }
+
   @override
-  Widget build(BuildContext context) {
-    return CircleIconButton(
-      icon: Icons.person_outline_rounded,
-      tooltip: 'My Profile',
-      onPressed: () => context.push('/profile'),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final name = ref.watch(profileProvider).name;
+    final avatarText = _initials(name);
+
+    return Tooltip(
+      message: 'My Profile',
+      child: Material(
+        color: colorScheme.primaryContainer,
+        shape: CircleBorder(
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push('/profile'),
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Center(
+              child: Text(
+                avatarText,
+                style: AppTheme.tamilLabelStyle(
+                  context,
+                  color: colorScheme.onPrimaryContainer,
+                ).copyWith(
+                  fontSize: avatarText.length > 1 ? 13 : 16,
+                  fontWeight: FontWeight.w700,
+                  height: 1.0,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// Shows a centered popup dialog with an animated blurred backdrop.
+Future<T?> showBlurredDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  String barrierLabel = 'Dialog',
+}) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: barrierLabel,
+    barrierColor: Colors.black.withValues(alpha: 0.32),
+    transitionDuration: const Duration(milliseconds: 260),
+    pageBuilder: (dialogContext, _, _) => builder(dialogContext),
+    transitionBuilder: (context, animation, _, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final sigma = 10.0 * curved.value;
+      return Stack(
+        children: [
+          if (sigma > 0.1)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => Navigator.of(context).maybePop(),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+              child: child,
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Shows a modal bottom sheet with an animated blurred backdrop.
+Future<T?> showBlurredBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  String barrierLabel = 'Bottom Sheet',
+}) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: barrierLabel,
+    barrierColor: Colors.black.withValues(alpha: 0.32),
+    transitionDuration: const Duration(milliseconds: 280),
+    pageBuilder: (sheetContext, _, _) {
+      return Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: builder(sheetContext),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (context, animation, _, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      final sigma = 10.0 * curved.value;
+      return Stack(
+        children: [
+          if (sigma > 0.1)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => Navigator.of(context).maybePop(),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 1),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        ],
+      );
+    },
+  );
 }
 
 /// Pill badge displaying the Kural number in Tamil with tabular figures.
