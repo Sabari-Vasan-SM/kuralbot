@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/database_service.dart';
@@ -7,25 +8,39 @@ class ProfileState {
   final String interestSection;
   final String preferredCommentary;
   final int dailyGoal;
+  final int streakCount;
+  final String lastActiveDate;
+  final Set<int> readKuralNumbers;
 
   const ProfileState({
     this.name = '',
     this.interestSection = 'aram',
     this.preferredCommentary = 'ta_mu_va',
     this.dailyGoal = 1,
+    this.streakCount = 1,
+    this.lastActiveDate = '',
+    this.readKuralNumbers = const <int>{},
   });
+
+  int get readCount => readKuralNumbers.length;
 
   ProfileState copyWith({
     String? name,
     String? interestSection,
     String? preferredCommentary,
     int? dailyGoal,
+    int? streakCount,
+    String? lastActiveDate,
+    Set<int>? readKuralNumbers,
   }) {
     return ProfileState(
       name: name ?? this.name,
       interestSection: interestSection ?? this.interestSection,
       preferredCommentary: preferredCommentary ?? this.preferredCommentary,
       dailyGoal: dailyGoal ?? this.dailyGoal,
+      streakCount: streakCount ?? this.streakCount,
+      lastActiveDate: lastActiveDate ?? this.lastActiveDate,
+      readKuralNumbers: readKuralNumbers ?? this.readKuralNumbers,
     );
   }
 
@@ -34,12 +49,18 @@ class ProfileState {
     final rawSection = map['interest_section'] as String?;
     final rawCommentary = map['preferred_commentary'] as String?;
     final rawGoal = map['daily_goal'];
+    final rawStreak = map['streak_count'];
+    final rawLastActive = map['last_active_date'] as String?;
 
     return ProfileState(
       name: rawName ?? '',
       interestSection: _validateSection(rawSection),
       preferredCommentary: _validateCommentary(rawCommentary),
       dailyGoal: (rawGoal is num) ? rawGoal.toInt() : 1,
+      streakCount: (rawStreak is num && rawStreak.toInt() >= 1)
+          ? rawStreak.toInt()
+          : 1,
+      lastActiveDate: rawLastActive ?? '',
     );
   }
 
@@ -49,8 +70,32 @@ class ProfileState {
       'interest_section': interestSection,
       'preferred_commentary': preferredCommentary,
       'daily_goal': dailyGoal,
+      'streak_count': streakCount,
+      'last_active_date': lastActiveDate,
       'updated_at': DateTime.now().toIso8601String(),
     };
+  }
+
+  /// Updates [streakCount] and [lastActiveDate] based on daily app open.
+  ProfileState withRecordedDailyVisit({DateTime? now}) {
+    final dt = now ?? DateTime.now();
+    final today = _formatDate(dt);
+    if (lastActiveDate == today) {
+      return streakCount >= 1 ? this : copyWith(streakCount: 1);
+    }
+
+    final yesterday = _formatDate(dt.subtract(const Duration(days: 1)));
+    final nextStreak = lastActiveDate == yesterday ? streakCount + 1 : 1;
+    return copyWith(
+      streakCount: nextStreak,
+      lastActiveDate: today,
+    );
+  }
+
+  static String _formatDate(DateTime dt) {
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '${dt.year}-$m-$d';
   }
 
   String get nickname {
@@ -99,7 +144,10 @@ class ProfileState {
           name == other.name &&
           interestSection == other.interestSection &&
           preferredCommentary == other.preferredCommentary &&
-          dailyGoal == other.dailyGoal;
+          dailyGoal == other.dailyGoal &&
+          streakCount == other.streakCount &&
+          lastActiveDate == other.lastActiveDate &&
+          setEquals(readKuralNumbers, other.readKuralNumbers);
 
   @override
   int get hashCode => Object.hash(
@@ -107,6 +155,9 @@ class ProfileState {
         interestSection,
         preferredCommentary,
         dailyGoal,
+        streakCount,
+        lastActiveDate,
+        Object.hashAllUnordered(readKuralNumbers),
       );
 }
 
@@ -126,13 +177,15 @@ class ProfileNotifier extends Notifier<ProfileState> {
     required String preferredCommentary,
     required int dailyGoal,
   }) async {
-    final next = ProfileState(
-      name: name.trim(),
-      interestSection: ProfileState._validateSection(interestSection),
-      preferredCommentary:
-          ProfileState._validateCommentary(preferredCommentary),
-      dailyGoal: dailyGoal,
-    );
+    final next = state
+        .copyWith(
+          name: name.trim(),
+          interestSection: ProfileState._validateSection(interestSection),
+          preferredCommentary:
+              ProfileState._validateCommentary(preferredCommentary),
+          dailyGoal: dailyGoal,
+        )
+        .withRecordedDailyVisit();
     await _persistAndNotify(next);
   }
 
@@ -141,6 +194,20 @@ class ProfileNotifier extends Notifier<ProfileState> {
       interestSection: ProfileState._validateSection(section),
     );
     await _persistAndNotify(next);
+  }
+
+  Future<void> markKuralAsRead(int kuralNumber) async {
+    if (kuralNumber < 1 || kuralNumber > 1330) return;
+    if (state.readKuralNumbers.contains(kuralNumber)) return;
+
+    state = state.copyWith(
+      readKuralNumbers: {...state.readKuralNumbers, kuralNumber},
+    );
+    try {
+      await ref.read(databaseServiceProvider).markKuralAsRead(kuralNumber);
+    } catch (_) {
+      // Ignore if SQLite is not initialized (e.g. in unit tests).
+    }
   }
 
   Future<void> _persistAndNotify(ProfileState next) async {

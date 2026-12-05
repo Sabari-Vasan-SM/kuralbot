@@ -5,21 +5,51 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../data/models/kural.dart';
 import '../../data/repositories/kural_repository.dart';
+import 'skeleton_loading.dart';
 import 'stitch_ui.dart';
 
-/// Shows a Stitch-styled modal bottom sheet displaying a random Kural.
+/// Shows a Stitch-styled centered popup dialog displaying a random Kural.
 Future<void> showRandomKuralSheet(BuildContext context) {
-  final colorScheme = Theme.of(context).colorScheme;
-
-  return showModalBottomSheet<void>(
+  return showGeneralDialog<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: colorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (sheetContext) => const _RandomKuralSheetContent(),
+    barrierDismissible: true,
+    barrierLabel: 'Random Kural',
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    transitionDuration: const Duration(milliseconds: 260),
+    pageBuilder: (dialogContext, _, _) {
+      final colorScheme = Theme.of(dialogContext).colorScheme;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Material(
+              color: colorScheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28),
+                side: BorderSide(color: colorScheme.outlineVariant),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: const _RandomKuralSheetContent(),
+            ),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (context, animation, _, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+          child: child,
+        ),
+      );
+    },
   );
 }
 
@@ -56,32 +86,19 @@ class _RandomKuralSheetContentState
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        child: FutureBuilder<Kural>(
-          future: _kuralFuture,
-          builder: (context, snapshot) {
-            final kural = snapshot.data;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+      child: FutureBuilder<Kural>(
+        future: _kuralFuture,
+        builder: (context, snapshot) {
+          final kural = snapshot.data;
 
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: colorScheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
                     Text(
                       'Random Kural',
                       style: theme.textTheme.titleLarge?.copyWith(
@@ -102,10 +119,7 @@ class _RandomKuralSheetContentState
                 ),
                 const SizedBox(height: 20),
                 if (snapshot.connectionState == ConnectionState.waiting)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 40),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
+                  const RandomKuralSheetSkeleton()
                 else if (snapshot.hasError)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
@@ -209,7 +223,6 @@ class _RandomKuralSheetContentState
             );
           },
         ),
-      ),
     );
   }
 

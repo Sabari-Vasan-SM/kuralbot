@@ -4,10 +4,11 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseService {
   static const String _dbName = 'kuralbot.db';
-  static const int _dbVersion = 1;
+  static const int _dbVersion = 3;
 
   static const String appSettingsTable = 'app_settings';
   static const String userProfileTable = 'user_profile';
+  static const String readKuralsTable = 'read_kurals';
 
   Database? _db;
 
@@ -40,9 +41,35 @@ class DatabaseService {
             interest_section TEXT NOT NULL DEFAULT 'aram',
             preferred_commentary TEXT NOT NULL DEFAULT 'ta_mu_va',
             daily_goal INTEGER NOT NULL DEFAULT 1,
+            streak_count INTEGER NOT NULL DEFAULT 1,
+            last_active_date TEXT NOT NULL DEFAULT '',
             updated_at TEXT NOT NULL
           )
         ''');
+        await db.execute('''
+          CREATE TABLE $readKuralsTable (
+            kural_number INTEGER PRIMARY KEY,
+            read_at TEXT NOT NULL
+          )
+        ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            "ALTER TABLE $userProfileTable ADD COLUMN streak_count INTEGER NOT NULL DEFAULT 1",
+          );
+          await db.execute(
+            "ALTER TABLE $userProfileTable ADD COLUMN last_active_date TEXT NOT NULL DEFAULT ''",
+          );
+        }
+        if (oldVersion < 3) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS $readKuralsTable (
+              kural_number INTEGER PRIMARY KEY,
+              read_at TEXT NOT NULL
+            )
+          ''');
+        }
       },
     );
   }
@@ -93,6 +120,31 @@ class DatabaseService {
       userProfileTable,
       <String, dynamic>{...data, 'id': 1},
       conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<List<int>> getReadKuralNumbers() async {
+    final db = await _ensureDb();
+    final rows = await db.query(
+      readKuralsTable,
+      columns: ['kural_number'],
+    );
+    return rows
+        .map((r) => r['kural_number'])
+        .whereType<num>()
+        .map((n) => n.toInt())
+        .toList();
+  }
+
+  Future<void> markKuralAsRead(int kuralNumber) async {
+    final db = await _ensureDb();
+    await db.insert(
+      readKuralsTable,
+      <String, dynamic>{
+        'kural_number': kuralNumber,
+        'read_at': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.ignore,
     );
   }
 

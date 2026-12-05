@@ -56,6 +56,32 @@ void main() {
       final restored = ProfileState.fromMap(map);
       expect(restored, state);
     });
+
+    test('ProfileState.withRecordedDailyVisit tracks daily login streak', () {
+      final day1 = DateTime(2026, 12, 1, 9, 0);
+      final day1Later = DateTime(2026, 12, 1, 21, 0);
+      final day2 = DateTime(2026, 12, 2, 8, 0);
+      final day5 = DateTime(2026, 12, 5, 10, 0);
+
+      // First visit sets streak to 1.
+      final s1 = const ProfileState().withRecordedDailyVisit(now: day1);
+      expect(s1.streakCount, 1);
+      expect(s1.lastActiveDate, '2026-12-01');
+
+      // Same-day revisit keeps streak unchanged.
+      final s1Again = s1.withRecordedDailyVisit(now: day1Later);
+      expect(s1Again.streakCount, 1);
+
+      // Consecutive day increments streak.
+      final s2 = s1Again.withRecordedDailyVisit(now: day2);
+      expect(s2.streakCount, 2);
+      expect(s2.lastActiveDate, '2026-12-02');
+
+      // Gap resets streak back to 1.
+      final sReset = s2.withRecordedDailyVisit(now: day5);
+      expect(sReset.streakCount, 1);
+      expect(sReset.lastActiveDate, '2026-12-05');
+    });
   });
 
   group('OnboardingScreen', () {

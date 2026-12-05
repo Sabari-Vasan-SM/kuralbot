@@ -25,9 +25,15 @@ Future<void> main() async {
       : const SettingsState();
 
   final profileMap = await databaseService.getProfile();
-  final initialProfile = profileMap != null
-      ? ProfileState.fromMap(profileMap)
-      : const ProfileState();
+  final readKurals = (await databaseService.getReadKuralNumbers()).toSet();
+  final loadedProfile = (profileMap != null
+          ? ProfileState.fromMap(profileMap)
+          : const ProfileState())
+      .copyWith(readKuralNumbers: readKurals);
+  final initialProfile = loadedProfile.withRecordedDailyVisit();
+  if (profileMap != null && initialProfile != loadedProfile) {
+    await databaseService.saveProfile(initialProfile.toMap());
+  }
 
   if (initialSettings.hasCompletedOnboarding &&
       initialSettings.dailyNotificationEnabled) {

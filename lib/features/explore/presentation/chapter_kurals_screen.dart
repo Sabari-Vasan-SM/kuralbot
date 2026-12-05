@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/loading_view.dart';
+import '../../../core/widgets/skeleton_loading.dart';
 import '../../../core/widgets/stitch_ui.dart';
 import '../../../data/models/chapter.dart';
 import '../../../data/models/kural.dart';
@@ -71,7 +71,7 @@ class ChapterKuralsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                   ],
-                  const ThemeToggleButton(),
+                  const ProfileHeaderButton(),
                 ],
               ),
               const SizedBox(height: 18),
@@ -98,10 +98,7 @@ class ChapterKuralsScreen extends ConsumerWidget {
 
               // Grouped Kurals Card
               kuralsAsync.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: LoadingView(message: 'Loading Kurals...'),
-                ),
+                loading: () => const KuralsGroupSkeleton(count: 6),
                 error: (error, _) => ErrorView(
                   message: 'Failed to load Kurals for this chapter.',
                   onRetry: () =>

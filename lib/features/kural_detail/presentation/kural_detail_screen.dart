@@ -6,10 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/loading_view.dart';
+import '../../../core/widgets/skeleton_loading.dart';
 import '../../../core/widgets/stitch_ui.dart';
 import '../../../data/models/kural.dart';
 import '../../bookmarks/providers/bookmarks_providers.dart';
+import '../../profile/providers/profile_providers.dart';
 import '../providers/kural_detail_providers.dart';
 
 enum _TamilCommentator {
@@ -47,6 +48,28 @@ class KuralDetailScreen extends ConsumerStatefulWidget {
 
 class _KuralDetailScreenState extends ConsumerState<KuralDetailScreen> {
   _TamilCommentator _selectedCommentator = _TamilCommentator.muVa;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(profileProvider.notifier).markKuralAsRead(widget.kuralNumber);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant KuralDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kuralNumber != widget.kuralNumber) {
+      Future.microtask(() {
+        if (mounted) {
+          ref.read(profileProvider.notifier).markKuralAsRead(widget.kuralNumber);
+        }
+      });
+    }
+  }
 
   Kural? get _usableInitialKural {
     final initial = widget.initialKural;
@@ -281,9 +304,7 @@ class _KuralDetailScreenState extends ConsumerState<KuralDetailScreen> {
                   ),
                   Expanded(
                     child: asyncKural.when(
-                      loading: () => LoadingView(
-                        message: 'Loading Kural #${widget.kuralNumber}...',
-                      ),
+                      loading: () => const KuralDetailSkeleton(),
                       error: (error, _) {
                         final message = error is ApiException
                             ? error.message

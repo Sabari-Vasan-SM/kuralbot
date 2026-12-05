@@ -72,9 +72,15 @@ class ProfileScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider);
     final bookmarks = ref.watch(bookmarksProvider);
 
-    final aramSaved = bookmarks.where((k) => k.section.id == 1).length;
-    final porulSaved = bookmarks.where((k) => k.section.id == 2).length;
-    final inbamSaved = bookmarks.where((k) => k.section.id == 3).length;
+    final aramRead = profile.readKuralNumbers
+        .where((n) => n >= 1 && n <= 380)
+        .length;
+    final porulRead = profile.readKuralNumbers
+        .where((n) => n >= 381 && n <= 1080)
+        .length;
+    final inbamRead = profile.readKuralNumbers
+        .where((n) => n >= 1081 && n <= 1330)
+        .length;
 
     return Scaffold(
       body: Container(
@@ -124,6 +130,8 @@ class ProfileScreen extends ConsumerWidget {
                       name: profile.name,
                       subtitle: profile.nickname,
                       savedCount: bookmarks.length,
+                      readCount: profile.readCount,
+                      streakCount: profile.streakCount,
                     ),
                     const SizedBox(height: 24),
                     Row(
@@ -173,7 +181,7 @@ class ProfileScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '${bookmarks.length} / 1,330',
+                          '${profile.readCount} / 1,330',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.secondary,
                             fontWeight: FontWeight.w600,
@@ -184,9 +192,9 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     _ReadingProgressCard(
-                      aramSaved: aramSaved,
-                      porulSaved: porulSaved,
-                      inbamSaved: inbamSaved,
+                      aramSaved: aramRead,
+                      porulSaved: porulRead,
+                      inbamSaved: inbamRead,
                     ),
                     const SizedBox(height: 24),
                     Text(
@@ -237,11 +245,15 @@ class _IdentityHeaderCard extends StatelessWidget {
     required this.name,
     required this.subtitle,
     required this.savedCount,
+    required this.readCount,
+    required this.streakCount,
   });
 
   final String name;
   final String subtitle;
   final int savedCount;
+  final int readCount;
+  final int streakCount;
 
   String _avatarText(String rawName) {
     final trimmed = rawName.trim();
@@ -330,10 +342,10 @@ class _IdentityHeaderCard extends StatelessWidget {
                   thickness: 1,
                   color: colorScheme.outlineVariant,
                 ),
-                const Expanded(
+                Expanded(
                   child: _StatColumn(
-                    value: '1,330',
-                    label: 'Total Kurals',
+                    value: '$readCount',
+                    label: 'Read',
                   ),
                 ),
                 VerticalDivider(
@@ -341,10 +353,10 @@ class _IdentityHeaderCard extends StatelessWidget {
                   thickness: 1,
                   color: colorScheme.outlineVariant,
                 ),
-                const Expanded(
+                Expanded(
                   child: _StatColumn(
-                    value: '133',
-                    label: 'Chapters',
+                    value: '${streakCount}d',
+                    label: 'Streak',
                   ),
                 ),
               ],

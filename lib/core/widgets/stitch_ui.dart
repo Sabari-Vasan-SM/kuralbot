@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../features/settings/providers/settings_providers.dart';
 
@@ -75,6 +76,20 @@ class ThemeToggleButton extends ConsumerWidget {
       onPressed: () {
         ref.read(settingsProvider.notifier).toggleQuickTheme(brightness);
       },
+    );
+  }
+}
+
+/// Circular header button that opens the user's Profile screen.
+class ProfileHeaderButton extends StatelessWidget {
+  const ProfileHeaderButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return CircleIconButton(
+      icon: Icons.person_outline_rounded,
+      tooltip: 'My Profile',
+      onPressed: () => context.push('/profile'),
     );
   }
 }

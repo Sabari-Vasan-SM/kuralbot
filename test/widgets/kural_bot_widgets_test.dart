@@ -3,10 +3,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:kuralbot/app/router/app_router.dart';
+import 'package:kuralbot/app/theme/app_theme.dart';
 import 'package:kuralbot/core/storage/hive_service.dart';
 import 'package:kuralbot/data/models/kural.dart';
 import 'package:kuralbot/data/models/kural_search_response.dart';
+import 'package:kuralbot/data/models/section.dart';
 import 'package:kuralbot/data/repositories/bookmark_repository.dart';
 import 'package:kuralbot/data/repositories/kural_repository.dart';
 import 'package:kuralbot/features/bookmarks/presentation/bookmarks_screen.dart';
@@ -16,6 +20,7 @@ import 'package:kuralbot/features/profile/presentation/profile_screen.dart';
 import 'package:kuralbot/features/search/presentation/search_screen.dart';
 import 'package:kuralbot/features/settings/presentation/settings_screen.dart';
 import 'package:kuralbot/features/settings/providers/settings_providers.dart';
+import 'package:kuralbot/features/splash/presentation/splash_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _InMemoryHiveService extends HiveService {
@@ -322,9 +327,155 @@ void main() {
 
       expect(find.text('My Profile'), findsOneWidget);
       expect(find.text('KuralBot Reader'), findsOneWidget);
+      expect(find.text('Read'), findsOneWidget);
+      expect(find.text('Total Kurals'), findsNothing);
+      expect(find.text('Streak'), findsOneWidget);
+      expect(find.text('1d'), findsOneWidget);
+      expect(find.text('Chapters'), findsNothing);
       expect(find.text('அறத்துப்பால் • Virtue'), findsAtLeastNWidgets(1));
       expect(find.text('பொருட்பால் • Wealth'), findsAtLeastNWidgets(1));
       expect(find.text('காமத்துப்பால் • Love'), findsAtLeastNWidgets(1));
+    });
+  });
+
+  group('Dynamic Bottom Navigation', () {
+    testWidgets('shrinks on scroll down and expands on scroll up', (tester) async {
+      final fakeHive = _InMemoryHiveService();
+      final mockKuralRepo = MockKuralRepository();
+      const sample = _kural1;
+
+      when(() => mockKuralRepo.getDailyKural()).thenAnswer((_) async => sample);
+      when(() => mockKuralRepo.getSections()).thenAnswer(
+        (_) async => const [
+          Section(
+            id: 1,
+            names: {'ta': 'அறத்துப்பால்', 'en': 'Virtue'},
+            firstKural: 1,
+            lastKural: 380,
+          ),
+          Section(
+            id: 2,
+            names: {'ta': 'பொருட்பால்', 'en': 'Wealth'},
+            firstKural: 381,
+            lastKural: 1080,
+          ),
+          Section(
+            id: 3,
+            names: {'ta': 'காமத்துப்பால்', 'en': 'Love'},
+            firstKural: 1081,
+            lastKural: 1330,
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            hiveServiceProvider.overrideWithValue(fakeHive),
+            kuralRepositoryProvider.overrideWithValue(mockKuralRepo),
+            initialSettingsProvider.overrideWithValue(
+              const SettingsState(hasCompletedOnboarding: true),
+            ),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) {
+              return MaterialApp.router(
+                theme: AppTheme.light,
+                routerConfig: ref.watch(appRouterProvider),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final opacityFinder = find.ancestor(
+        of: find.byIcon(Icons.search_rounded),
+        matching: find.byType(AnimatedOpacity),
+      );
+      expect(opacityFinder, findsOneWidget);
+      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 1.0);
+
+      // Scroll down (swipe up) to trigger compact mode.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 0.0);
+
+      // Scroll up (swipe down) to restore expanded mode.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 1.0);
+
+      // Navigate to Bookmarks, back to Home, back to Bookmarks, then to Explore.
+      await tester.tap(find.bySemanticsLabel('Bookmarks'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved Kurals').hitTestable(), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Home'));
+      await tester.pumpAndSettle();
+      expect(find.text('KuralBot').hitTestable(), findsOneWidget);
+      expect(find.text('Saved Kurals').hitTestable(), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Bookmarks'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved Kurals').hitTestable(), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Explore'));
+      await tester.pumpAndSettle();
+      expect(find.text('Explore all 1,330 couplets').hitTestable(), findsOneWidget);
+      expect(find.text('Saved Kurals').hitTestable(), findsNothing);
+    });
+  });
+
+  group('SplashScreen', () {
+    testWidgets('renders brand lockup and routes to onboarding on first launch', (
+      tester,
+    ) async {
+      final router = GoRouter(
+        initialLocation: '/splash',
+        routes: [
+          GoRoute(
+            path: '/splash',
+            builder: (context, state) => const SplashScreen(
+              duration: Duration(milliseconds: 200),
+            ),
+          ),
+          GoRoute(
+            path: '/onboarding',
+            builder: (context, state) => const Scaffold(
+              body: Center(child: Text('Onboarding Destination')),
+            ),
+          ),
+          GoRoute(
+            path: '/home',
+            builder: (context, state) => const Scaffold(
+              body: Center(child: Text('Home Destination')),
+            ),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialSettingsProvider.overrideWithValue(
+              const SettingsState(hasCompletedOnboarding: false),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+
+      await tester.pump();
+      expect(find.text('KuralBot'), findsOneWidget);
+      expect(find.text('திருக்குறள் • வாழ்வின் வழிகாட்டி'), findsOneWidget);
+      expect(find.text('Crafted by Sabarivasan'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Onboarding Destination'), findsOneWidget);
     });
   });
 }

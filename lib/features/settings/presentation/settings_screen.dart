@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/stitch_ui.dart';
@@ -349,56 +350,55 @@ class SettingsScreen extends ConsumerWidget {
                       child: Column(
                         children: [
                           _ContactRow(
-                            icon: Icons.code_rounded,
+                            icon: Icons.person_outline_rounded,
                             iconColor: colorScheme.secondary,
-                            title: 'KuralBot Studio',
-                            subtitle: 'Crafted for Tamil literature readers',
+                            title: 'Developed by Sabarivasan',
+                            subtitle: 'Flutter & Mobile Developer',
                           ),
                           Divider(
                             height: 1,
                             color: colorScheme.outlineVariant,
                           ),
                           _ContactRow(
-                            icon: Icons.mail_outline_rounded,
+                            icon: Icons.language_rounded,
                             iconColor: colorScheme.secondary,
-                            title: 'Email Support',
-                            subtitle: 'hello@kuralbot.app',
+                            title: 'Portfolio',
+                            subtitle: 'https://portfolio.sabari.me/',
                             subtitleColor: colorScheme.secondary,
+                            onTap: () => _openUrl(
+                              context,
+                              'https://portfolio.sabari.me/',
+                            ),
                           ),
                           Divider(
                             height: 1,
                             color: colorScheme.outlineVariant,
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
+                          _ContactRow(
+                            icon: Icons.code_rounded,
+                            iconColor: colorScheme.secondary,
+                            title: 'GitHub',
+                            subtitle: 'https://github.com/Sabari-Vasan-SM',
+                            subtitleColor: colorScheme.secondary,
+                            onTap: () => _openUrl(
+                              context,
+                              'https://github.com/Sabari-Vasan-SM',
                             ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.info_outline_rounded,
-                                  size: 20,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  'App Version',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  'v1.0.0',
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                          ),
+                          Divider(
+                            height: 1,
+                            color: colorScheme.outlineVariant,
+                          ),
+                          _ContactRow(
+                            icon: Icons.work_outline_rounded,
+                            iconColor: colorScheme.secondary,
+                            title: 'LinkedIn',
+                            subtitle:
+                                'https://www.linkedin.com/in/sabarivasan-sm/',
+                            subtitleColor: colorScheme.secondary,
+                            onTap: () => _openUrl(
+                              context,
+                              'https://www.linkedin.com/in/sabarivasan-sm/',
                             ),
                           ),
                         ],
@@ -412,6 +412,16 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+  Future<void> _openUrl(BuildContext context, String rawUrl) async {
+    final uri = Uri.parse(rawUrl);
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && context.mounted) {
+      _showReminderSnackBar(context, 'Unable to open link');
+    }
   }
 }
 
@@ -432,6 +442,7 @@ class _ContactRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.subtitleColor,
+    this.onTap,
   });
 
   final IconData icon;
@@ -439,39 +450,53 @@ class _ContactRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final Color? subtitleColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: iconColor),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: iconColor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: subtitleColor ?? colorScheme.onSurfaceVariant,
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: subtitleColor ?? colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+            if (onTap != null) ...[
+              const SizedBox(width: 8),
+              Icon(
+                Icons.open_in_new_rounded,
+                size: 18,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

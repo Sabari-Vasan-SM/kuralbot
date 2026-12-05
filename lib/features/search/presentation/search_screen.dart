@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/kural_card.dart';
-import '../../../core/widgets/loading_view.dart';
+import '../../../core/widgets/skeleton_loading.dart';
 import '../../../core/widgets/stitch_ui.dart';
 import '../../bookmarks/providers/bookmarks_providers.dart';
 import '../providers/search_providers.dart';
@@ -108,7 +108,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const ThemeToggleButton(),
+                    const ProfileHeaderButton(),
                   ],
                 ),
               ),
@@ -204,7 +204,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     if (state.isLoading && state.results.isEmpty) {
-      return const LoadingView(message: 'Searching Kurals...');
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+        child: KuralCardsListSkeleton(),
+      );
     }
 
     if (state.error != null && state.results.isEmpty) {

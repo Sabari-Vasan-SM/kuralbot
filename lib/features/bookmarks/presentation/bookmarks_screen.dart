@@ -58,7 +58,7 @@ class BookmarksScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const ThemeToggleButton(),
+                    const ProfileHeaderButton(),
                   ],
                 ),
               ),

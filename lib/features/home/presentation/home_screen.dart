@@ -4,11 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/loading_view.dart';
 import '../../../core/widgets/random_kural_sheet.dart';
+import '../../../core/widgets/skeleton_loading.dart';
 import '../../../core/widgets/stitch_ui.dart';
 import '../../../data/models/kural.dart';
 import '../../../data/models/section.dart';
+import '../../profile/providers/profile_providers.dart';
 import '../providers/home_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -20,6 +21,7 @@ class HomeScreen extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final dailyAsync = ref.watch(dailyKuralProvider);
     final sectionsAsync = ref.watch(sectionsPreviewProvider);
+    final readCount = ref.watch(profileProvider).readCount;
 
     return Scaffold(
       body: Container(
@@ -61,7 +63,7 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '1330',
+                            '$readCount/1330',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colorScheme.onPrimary,
                               fontWeight: FontWeight.w700,
@@ -72,13 +74,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                     const Spacer(),
-                    const ThemeToggleButton(),
-                    const SizedBox(width: 8),
-                    CircleIconButton(
-                      icon: Icons.person_outline_rounded,
-                      tooltip: 'My Profile',
-                      onPressed: () => context.push('/profile'),
-                    ),
+                    const ProfileHeaderButton(),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -199,15 +195,7 @@ class _DailyKuralSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         dailyAsync.when(
-          loading: () => Container(
-            height: 220,
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: colorScheme.outlineVariant),
-            ),
-            child: const LoadingView(message: 'Loading today\'s Kural...'),
-          ),
+          loading: () => const DailyKuralSkeleton(),
           error: (error, _) => Container(
             decoration: BoxDecoration(
               color: colorScheme.surface,
@@ -410,10 +398,7 @@ class _SectionsPreviewList extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return sectionsAsync.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: LoadingView(),
-      ),
+      loading: () => const SectionsListSkeleton(),
       error: (error, _) => Container(
         decoration: BoxDecoration(
           color: colorScheme.surface,

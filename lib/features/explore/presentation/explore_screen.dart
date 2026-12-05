@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/error_view.dart';
-import '../../../core/widgets/loading_view.dart';
+import '../../../core/widgets/skeleton_loading.dart';
 import '../../../core/widgets/stitch_ui.dart';
 import '../../../data/models/chapter.dart';
 import '../../../data/models/kural.dart';
@@ -88,16 +88,19 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const ThemeToggleButton(),
+                  const ProfileHeaderButton(),
                 ],
               ),
               const SizedBox(height: 24),
 
               // Divisions + Chapters / Kurals
               sectionsAsync.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: LoadingView(message: 'Loading sections...'),
+                loading: () => const Column(
+                  children: [
+                    SectionsListSkeleton(),
+                    SizedBox(height: 24),
+                    ChaptersListSkeleton(),
+                  ],
                 ),
                 error: (error, _) => ErrorView(
                   message: 'Failed to load sections.',
@@ -248,10 +251,7 @@ class _ChaptersSection extends ConsumerWidget {
     final chaptersAsync = ref.watch(chaptersBySectionProvider(section.id));
 
     return chaptersAsync.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
-        child: LoadingView(message: 'Loading chapters...'),
-      ),
+      loading: () => const ChaptersListSkeleton(),
       error: (error, _) => ErrorView(
         message: 'Failed to load chapters.',
         onRetry: () => ref.invalidate(chaptersBySectionProvider(section.id)),
@@ -429,10 +429,7 @@ class _ChapterKuralsSection extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         kuralsAsync.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: LoadingView(message: 'Loading Kurals...'),
-          ),
+          loading: () => const KuralsGroupSkeleton(),
           error: (error, _) => ErrorView(
             message: 'Failed to load Kurals for this chapter.',
             onRetry: () => ref.invalidate(chapterKuralsProvider(chapter.id)),
