@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="ta"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KuralBot — Explore</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mint-glow': '#C8F5E3',
+        'mint-wash': '#E8FBF3',
+        'accent-mint': '#3CD19E',
+        'on-accent-mint': '#08291D',
+        'divider': '#EAECEF',
+        'highlight': '#E6FAF2',
+        'light-primary': '#111315',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E6FAF2',
+        'light-on-primary-container': '#0E523A',
+        'light-secondary': '#137352',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D7F7EB',
+        'light-on-secondary-container': '#0E523A',
+        'light-tertiary': '#3CD19E',
+        'light-on-tertiary': '#08291D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F8F9',
+        'light-on-background': '#111315',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F7F8F9',
+        'light-surface-container': '#EFF3F4',
+        'light-surface-container-high': '#E5EAEB',
+        'light-on-surface': '#111315',
+        'light-on-surface-variant': '#6B727A',
+        'light-outline': '#8E959C',
+        'light-outline-variant': '#EAECEF',
+        'dark-primary': '#4DD4A4',
+        'dark-on-primary': '#08291D',
+        'dark-primary-container': '#163D30',
+        'dark-on-primary-container': '#C8F5E3',
+        'dark-secondary': '#7BE4BE',
+        'dark-on-secondary': '#08291D',
+        'dark-secondary-container': '#1B4D3D',
+        'dark-on-secondary-container': '#D7F7EB',
+        'dark-tertiary': '#4DD4A4',
+        'dark-on-tertiary': '#08291D',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E1113',
+        'dark-on-background': '#F0F4F5',
+        'dark-surface': '#181C1F',
+        'dark-surface-container-low': '#121618',
+        'dark-surface-container': '#22282C',
+        'dark-surface-container-high': '#2C3338',
+        'dark-on-surface': '#F0F4F5',
+        'dark-on-surface-variant': '#A8B0B7',
+        'dark-outline': '#7D858C',
+        'dark-outline-variant': '#2A3035',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'tamil': ['"Noto Sans Tamil"', 'sans-serif'],
+        'title': ['"Noto Sans Tamil"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'tamil-kural': ['21px', { lineHeight: '35px', letterSpacing: '0px', fontWeight: '600' }],
+        'tamil-kural-sm': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'tamil-title': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'tamil-body': ['15px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'tamil-label': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col bg-gradient-to-b from-mint-wash via-light-background to-light-background dark:from-dark-primary-container/40 dark:via-dark-background dark:to-dark-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="px-page-margin pt-6 pb-gutter-lg flex items-start justify-between gap-gutter-md">
+      <div class="flex flex-col gap-1">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-background dark:text-dark-on-background">Explore Kurals</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Explore all 1,330 couplets</p>
+      </div>
+      <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pb-32 flex flex-col gap-section">
+
+      <!-- Three Main Sections -->
+      <section aria-labelledby="sections-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="sections-heading" class="sr-only">Three Divisions of Thirukkural</h2>
+        <div class="grid grid-cols-1 gap-gutter-md">
+          <!-- COMPONENT: card-interactive-2 -->
+          <div role="button" tabindex="0" data-section="aram" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="section-btn rounded-lg bg-light-surface dark:bg-dark-surface border border-light-primary dark:border-dark-primary p-gutter-lg flex items-center justify-between gap-gutter-md min-h-[72px] cursor-pointer transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <header class="flex flex-col gap-1">
+              <h3 data-design-text-token="tamil-title" class="font-tamil text-tamil-title text-light-on-surface dark:text-dark-on-surface">அறத்துப்பால் – Virtue</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">38 Chapters • 380 Kurals</p>
+            </header>
+            <span class="material-symbols-outlined text-light-secondary dark:text-dark-secondary" aria-hidden="true">arrow_forward</span>
+          </div>
+
+          <div role="button" tabindex="0" data-section="porul" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="section-btn rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md min-h-[72px] cursor-pointer transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <header class="flex flex-col gap-1">
+              <h3 data-design-text-token="tamil-title" class="font-tamil text-tamil-title text-light-on-surface dark:text-dark-on-surface">பொருட்பால் – Wealth</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">70 Chapters • 700 Kurals</p>
+            </header>
+            <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">arrow_forward</span>
+          </div>
+
+          <div role="button" tabindex="0" data-section="inbam" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="section-btn rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md min-h-[72px] cursor-pointer transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <header class="flex flex-col gap-1">
+              <h3 data-design-text-token="tamil-title" class="font-tamil text-tamil-title text-light-on-surface dark:text-dark-on-surface">காமத்துப்பால் – Love</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">25 Chapters • 250 Kurals</p>
+            </header>
+            <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">arrow_forward</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chapters List View -->
+      <section id="chapters-view" aria-labelledby="chapters-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="chapters-heading" data-design-text-token="tamil-title" class="font-tamil text-tamil-title text-light-on-background dark:text-dark-on-background">அதிகாரங்கள்</h2>
+          <span id="chapters-count-label" data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary dark:text-dark-secondary shrink-0">38 Chapters</span>
+        </div>
+
+        <!-- COMPONENT: list-two-line -->
+        <ul id="chapter-list" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+          <!-- Populated dynamically -->
+        </ul>
+      </section>
+
+      <!-- 10 Kurals in Selected Chapter View -->
+      <section id="kurals-view" aria-labelledby="selected-chapter-heading" class="hidden flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <button id="back-to-chapters" type="button" class="inline-flex items-center gap-1 min-h-[44px] font-label text-label-lg text-light-secondary dark:text-dark-secondary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Chapters</span>
+          </button>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">10 Kurals</span>
+        </div>
+
+        <h2 id="selected-chapter-heading" data-design-text-token="tamil-title" class="font-tamil text-tamil-title text-light-on-background dark:text-dark-on-background">1. கடவுள் வாழ்த்து</h2>
+
+        <ul id="chapter-kurals-list" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+          <!-- Populated dynamically -->
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Floating Pill Bottom Navigation Dock + Circular Mint FAB -->
+    <div class="fixed bottom-4 inset-x-0 z-30 max-w-md mx-auto px-page-margin flex items-center gap-gutter-md">
+      <nav aria-label="Main navigation" class="flex-1 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_rgba(17,19,21,0.08)] px-3 py-1.5">
+        <ul class="grid grid-cols-4 items-center">
+          <li>
+            <a href="../home/Home.html" aria-label="Home" class="flex flex-col items-center justify-center gap-1 min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li>
+            <a href="../explore/Explore.html" aria-current="page" aria-label="Explore" class="flex flex-col items-center justify-center gap-1 min-h-[48px] text-light-primary dark:text-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">menu_book</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent-mint" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li>
+            <a href="../search/Search.html" aria-label="Search" class="flex flex-col items-center justify-center gap-1 min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li>
+            <a href="../saved/SavedKurals.html" aria-label="Saved" class="flex flex-col items-center justify-center gap-1 min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bookmark</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent" aria-hidden="true"></span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <a href="../home/Home.html?random=1" aria-label="Discover Random Kural" class="w-14 h-14 rounded-full bg-accent-mint text-on-accent-mint shadow-[0_8px_20px_rgba(60,209,158,0.35)] inline-flex items-center justify-center shrink-0 hover:opacity-90 active:scale-[0.96] transition-transform">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">shuffle</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('kuralbot-theme') === 'dark') {
+          root.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeBtn.addEventListener('click', function () {
+        const isDark = root.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('kuralbot-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      const sectionsData = {
+        aram: {
+          title: 'அறத்துப்பால்',
+          count: '38 Chapters',
+          chapters: [
+            { num: 1, ta: 'கடவுள் வாழ்த்து', en: 'The Praise of God', start: 1 },
+            { num: 2, ta: 'வான்சிறப்பு', en: 'The Blessing of Rain', start: 11 },
+            { num: 3, ta: 'நீத்தார் பெருமை', en: 'The Greatness of Ascetics', start: 21 },
+            { num: 4, ta: 'அறன் வலியுறுத்தல்', en: 'Assertion of the Strength of Virtue', start: 31 },
+            { num: 8, ta: 'அன்புடைமை', en: 'The Possession of Love', start: 71 }
+          ]
+        },
+        porul: {
+          title: 'பொருட்பால்',
+          count: '70 Chapters',
+          chapters: [
+            { num: 39, ta: 'இறைமாட்சி', en: 'The Greatness of a King', start: 381 },
+            { num: 40, ta: 'கல்வி', en: 'Learning', start: 391 },
+            { num: 43, ta: 'அறிவுடைமை', en: 'The Possession of Knowledge', start: 421 },
+            { num: 67, ta: 'வினைத்திட்பம்', en: 'Power in Action', start: 661 },
+            { num: 79, ta: 'நட்பு', en: 'Friendship', start: 781 }
+          ]
+        },
+        inbam: {
+          title: 'காமத்துப்பால்',
+          count: '25 Chapters',
+          chapters: [
+            { num: 109, ta: 'தகையணங்குறுத்தல்', en: 'Mental Disturbance caused by Beauty', start: 1081 },
+            { num: 110, ta: 'குறிப்பறிதல்', en: 'Recognition of the Signs', start: 1091 },
+            { num: 111, ta: 'புணர்ச்சி மகிழ்தல்', en: 'Rejoicing in Embrace', start: 1101 },
+            { num: 120, ta: 'தனிப்படர் மிகுதி', en: 'The Solitary Anguish', start: 1191 },
+            { num: 133, ta: 'ஊடலுவகை', en: 'The Pleasures of Temporary Variance', start: 1321 }
+          ]
+        }
+      };
+
+      const sampleChapterKurals = [
+        'அகர முதல எழுத்தெல்லாம் ஆதி<br>பகவன் முதற்றே உலகு',
+        'கற்றதனால் ஆய பயனென்கொல் வாலறிவன்<br>நற்றாள் தொழாஅர் எனின்',
+        'மலர்மிசை ஏகினான் மாணடி சேர்ந்தார்<br>நிலமிசை நீடுவாழ் வார்',
+        'வேண்டுதல் வேண்டாமை இலானடி சேர்ந்தார்க்கு<br>யாண்டும் இடும்பை இல',
+        'இருள்சேர் இருவினையும் சேரா இறைவன்<br>பொருள்சேர் புகழ்புரிந்தார் மாட்டு',
+        'பொறிவாயில் ஐந்தவித்தான் பொய்தீர் ஒழுக்க<br>நெறிநின்றார் நீடுவாழ் வார்',
+        'தனக்குவமை இல்லாதான் தாள்சேர்ந்தார்க் கல்லால்<br>மனக்கவலை மாற்றல் அரிது',
+        'அறவாழி அந்தணன் தாள்சேர்ந்தார்க் கல்லால்<br>பிறவாழி நீந்தல் அரிது',
+        'கோளில் பொறியின் குணமிலவே எண்குணத்தான்<br>தாளை வணங்காத் தலை',
+        'பிறவிப் பெருங்கடல் நீந்துவர் நீந்தார்<br>இறைவன் அடிசேரா தார்'
+      ];
+
+      const chapterListEl = document.getElementById('chapter-list');
+      const chaptersView = document.getElementById('chapters-view');
+      const kuralsView = document.getElementById('kurals-view');
+      const chapterKuralsList = document.getElementById('chapter-kurals-list');
+      const sectionBtns = document.querySelectorAll('.section-btn');
+
+      function renderSection(key) {
+        const data = sectionsData[key] || sectionsData.aram;
+        document.getElementById('chapters-heading').textContent = data.title;
+        document.getElementById('chapters-count-label').textContent = data.count;
+
+        sectionBtns.forEach(function (btn) {
+          const active = btn.dataset.section === key;
+          btn.classList.toggle('border-light-primary', active);
+          btn.classList.toggle('dark:border-dark-primary', active);
+          btn.classList.toggle('border-light-outline-variant', !active);
+          btn.classList.toggle('dark:border-dark-outline-variant', !active);
+        });
+
+        chapterListEl.innerHTML = data.chapters.map(function (ch) {
+          return (
+            '<li>' +
+              '<button type="button" data-ch-num="' + ch.num + '" data-ch-ta="' + ch.ta + '" data-ch-start="' + ch.start + '" class="chapter-row w-full text-left px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md min-h-[64px] hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">' +
+                '<div class="flex flex-col gap-1">' +
+                  '<span data-design-text-token="tamil-title" class="font-tamil text-tamil-title text-light-on-surface dark:text-dark-on-surface">' + ch.num + '. ' + ch.ta + '</span>' +
+                  '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">' + ch.en + ' • 10 Kurals</span>' +
+                '</div>' +
+                '<span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>' +
+              '</button>' +
+            '</li>'
+          );
+        }).join('');
+
+        chaptersView.classList.remove('hidden');
+        kuralsView.classList.add('hidden');
+        kuralsView.classList.remove('flex');
+      }
+
+      chapterListEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.chapter-row');
+        if (!btn) return;
+        const num = btn.dataset.chNum;
+        const ta = btn.dataset.chTa;
+        const start = parseInt(btn.dataset.chStart, 10);
+
+        document.getElementById('selected-chapter-heading').textContent = num + '. ' + ta;
+        chapterKuralsList.innerHTML = sampleChapterKurals.map(function (text, idx) {
+          const kuralNum = start + idx;
+          return (
+            '<li>' +
+              '<a href="../kural-detail/KuralDetail.html?kural=' + kuralNum + '" class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md min-h-[68px] hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">' +
+                '<div class="flex flex-col gap-1">' +
+                  '<span data-design-text-token="tamil-label" class="font-tamil text-tamil-label text-light-secondary dark:text-dark-secondary tabular-nums">குறள் ' + kuralNum + '</span>' +
+                  '<span data-design-text-token="tamil-body" class="font-tamil text-tamil-body text-light-on-surface dark:text-dark-on-surface">' + text + '</span>' +
+                '</div>' +
+                '<span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>' +
+              '</a>' +
+            '</li>'
+          );
+        }).join('');
+
+        chaptersView.classList.add('hidden');
+        kuralsView.classList.remove('hidden');
+        kuralsView.classList.add('flex');
+      });
+
+      document.getElementById('back-to-chapters').addEventListener('click', function () {
+        kuralsView.classList.add('hidden');
+        kuralsView.classList.remove('flex');
+        chaptersView.classList.remove('hidden');
+      });
+
+      sectionBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () { renderSection(btn.dataset.section); });
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      renderSection(params.get('section') || 'aram');
+    })();
+  </script>
+
+
+</body></html>

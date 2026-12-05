@@ -1,0 +1,158 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/storage/database_service.dart';
+
+class ProfileState {
+  final String name;
+  final String interestSection;
+  final String preferredCommentary;
+  final int dailyGoal;
+
+  const ProfileState({
+    this.name = '',
+    this.interestSection = 'aram',
+    this.preferredCommentary = 'ta_mu_va',
+    this.dailyGoal = 1,
+  });
+
+  ProfileState copyWith({
+    String? name,
+    String? interestSection,
+    String? preferredCommentary,
+    int? dailyGoal,
+  }) {
+    return ProfileState(
+      name: name ?? this.name,
+      interestSection: interestSection ?? this.interestSection,
+      preferredCommentary: preferredCommentary ?? this.preferredCommentary,
+      dailyGoal: dailyGoal ?? this.dailyGoal,
+    );
+  }
+
+  factory ProfileState.fromMap(Map<String, dynamic> map) {
+    final rawName = map['name'] as String?;
+    final rawSection = map['interest_section'] as String?;
+    final rawCommentary = map['preferred_commentary'] as String?;
+    final rawGoal = map['daily_goal'];
+
+    return ProfileState(
+      name: rawName ?? '',
+      interestSection: _validateSection(rawSection),
+      preferredCommentary: _validateCommentary(rawCommentary),
+      dailyGoal: (rawGoal is num) ? rawGoal.toInt() : 1,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return <String, dynamic>{
+      'name': name,
+      'interest_section': interestSection,
+      'preferred_commentary': preferredCommentary,
+      'daily_goal': dailyGoal,
+      'updated_at': DateTime.now().toIso8601String(),
+    };
+  }
+
+  String get nickname {
+    return switch (interestSection) {
+      'porul' => '@அறிவு_நண்பன் • Wisdom Builder',
+      'inbam' => '@கவிதை_நெஞ்சம் • Poetic Heart',
+      _ => '@அறம்_விரும்பி • Virtue Seeker',
+    };
+  }
+
+  String get commentaryLabel {
+    return switch (preferredCommentary) {
+      'ta_salamon' => 'சாலமன் பாப்பையா',
+      'ta_kalaignar' => 'கலைஞர்',
+      _ => 'மு. வரதராசனார்',
+    };
+  }
+
+  String get interestLabel {
+    return switch (interestSection) {
+      'porul' => 'பொருட்பால் • Wealth',
+      'inbam' => 'காமத்துப்பால் • Love',
+      _ => 'அறத்துப்பால் • Virtue',
+    };
+  }
+
+  static String _validateSection(String? raw) {
+    return switch (raw) {
+      'aram' || 'porul' || 'inbam' => raw!,
+      _ => 'aram',
+    };
+  }
+
+  static String _validateCommentary(String? raw) {
+    return switch (raw) {
+      'ta_mu_va' || 'ta_salamon' || 'ta_kalaignar' => raw!,
+      _ => 'ta_mu_va',
+    };
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProfileState &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          interestSection == other.interestSection &&
+          preferredCommentary == other.preferredCommentary &&
+          dailyGoal == other.dailyGoal;
+
+  @override
+  int get hashCode => Object.hash(
+        name,
+        interestSection,
+        preferredCommentary,
+        dailyGoal,
+      );
+}
+
+final initialProfileProvider = Provider<ProfileState>(
+  (ref) => const ProfileState(),
+);
+
+class ProfileNotifier extends Notifier<ProfileState> {
+  @override
+  ProfileState build() {
+    return ref.watch(initialProfileProvider);
+  }
+
+  Future<void> saveProfile({
+    required String name,
+    required String interestSection,
+    required String preferredCommentary,
+    required int dailyGoal,
+  }) async {
+    final next = ProfileState(
+      name: name.trim(),
+      interestSection: ProfileState._validateSection(interestSection),
+      preferredCommentary:
+          ProfileState._validateCommentary(preferredCommentary),
+      dailyGoal: dailyGoal,
+    );
+    await _persistAndNotify(next);
+  }
+
+  Future<void> setInterestSection(String section) async {
+    final next = state.copyWith(
+      interestSection: ProfileState._validateSection(section),
+    );
+    await _persistAndNotify(next);
+  }
+
+  Future<void> _persistAndNotify(ProfileState next) async {
+    state = next;
+    try {
+      await ref.read(databaseServiceProvider).saveProfile(next.toMap());
+    } catch (_) {
+      // Ignore if SQLite is not initialized (e.g. in unit tests).
+    }
+  }
+}
+
+final profileProvider = NotifierProvider<ProfileNotifier, ProfileState>(
+  ProfileNotifier.new,
+);

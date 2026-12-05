@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang="ta"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KuralBot — Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mint-glow': '#C8F5E3',
+        'mint-wash': '#E8FBF3',
+        'accent-mint': '#3CD19E',
+        'on-accent-mint': '#08291D',
+        'divider': '#EAECEF',
+        'highlight': '#E6FAF2',
+        'light-primary': '#111315',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E6FAF2',
+        'light-on-primary-container': '#0E523A',
+        'light-secondary': '#137352',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D7F7EB',
+        'light-on-secondary-container': '#0E523A',
+        'light-tertiary': '#3CD19E',
+        'light-on-tertiary': '#08291D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F8F9',
+        'light-on-background': '#111315',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F7F8F9',
+        'light-surface-container': '#EFF3F4',
+        'light-surface-container-high': '#E5EAEB',
+        'light-on-surface': '#111315',
+        'light-on-surface-variant': '#6B727A',
+        'light-outline': '#8E959C',
+        'light-outline-variant': '#EAECEF',
+        'dark-primary': '#4DD4A4',
+        'dark-on-primary': '#08291D',
+        'dark-primary-container': '#163D30',
+        'dark-on-primary-container': '#C8F5E3',
+        'dark-secondary': '#7BE4BE',
+        'dark-on-secondary': '#08291D',
+        'dark-secondary-container': '#1B4D3D',
+        'dark-on-secondary-container': '#D7F7EB',
+        'dark-tertiary': '#4DD4A4',
+        'dark-on-tertiary': '#08291D',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E1113',
+        'dark-on-background': '#F0F4F5',
+        'dark-surface': '#181C1F',
+        'dark-surface-container-low': '#121618',
+        'dark-surface-container': '#22282C',
+        'dark-surface-container-high': '#2C3338',
+        'dark-on-surface': '#F0F4F5',
+        'dark-on-surface-variant': '#A8B0B7',
+        'dark-outline': '#7D858C',
+        'dark-outline-variant': '#2A3035',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'tamil': ['"Noto Sans Tamil"', 'sans-serif'],
+        'title': ['"Noto Sans Tamil"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'tamil-kural': ['21px', { lineHeight: '35px', letterSpacing: '0px', fontWeight: '600' }],
+        'tamil-kural-sm': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'tamil-title': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'tamil-body': ['15px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'tamil-label': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col bg-gradient-to-b from-mint-wash via-light-background to-light-background dark:from-dark-primary-container/40 dark:via-dark-background dark:to-dark-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-6 pb-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../profile/Profile.html" aria-label="Back to Profile" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-background dark:text-dark-on-background">Settings</h1>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pb-12 flex flex-col gap-section">
+
+      <!-- Theme Option -->
+      <section aria-labelledby="theme-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="theme-heading" data-design-text-token="title-md" class="font-body text-title-md text-light-on-background dark:text-dark-on-background">Appearance</h2>
+
+        <div class="rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Theme</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Choose light, dark, or system default</span>
+            </div>
+          </div>
+
+          <div role="radiogroup" aria-label="Theme selection" class="grid grid-cols-3 gap-gutter-xs p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container">
+            <button type="button" role="radio" aria-checked="true" data-theme-choice="light" class="theme-choice-btn min-h-[40px] rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+              <span data-design-text-token="label-sm">Light</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-theme-choice="dark" class="theme-choice-btn min-h-[40px] rounded-full text-light-on-surface dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
+              <span data-design-text-token="label-sm">Dark</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-theme-choice="system" class="theme-choice-btn min-h-[40px] rounded-full text-light-on-surface dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">contrast</span>
+              <span data-design-text-token="label-sm">System</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Daily Push Notification Settings -->
+      <section aria-labelledby="notifications-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="notifications-heading" data-design-text-token="title-md" class="font-body text-title-md text-light-on-background dark:text-dark-on-background">Daily Kural Notification</h2>
+
+        <div class="rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant overflow-hidden">
+          <!-- On / Off Toggle Row -->
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Daily Push Notification</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Receive இன்றைய குறள் every day</span>
+            </div>
+
+            <button id="notif-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle daily push notification" class="relative inline-flex items-center w-14 h-8 rounded-full bg-accent-mint transition-colors p-1 shrink-0">
+              <span id="notif-thumb" class="inline-block w-6 h-6 rounded-full bg-light-surface shadow-sm translate-x-6 transition-transform"></span>
+            </button>
+          </div>
+
+          <!-- Reminder Time Row -->
+          <div id="notif-time-row" class="p-gutter-lg flex flex-col gap-gutter-md transition-opacity">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-secondary dark:text-dark-secondary text-[20px]" aria-hidden="true">schedule</span>
+                <label for="notif-time-input" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Reminder Time</label>
+              </div>
+              <input id="notif-time-input" type="time" value="07:00" class="rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-1.5 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+            </div>
+
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" data-time="07:00" class="time-preset min-h-[36px] px-3.5 py-1.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm tabular-nums">7:00 AM</button>
+              <button type="button" data-time="08:30" class="time-preset min-h-[36px] px-3.5 py-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm tabular-nums">8:30 AM</button>
+              <button type="button" data-time="20:00" class="time-preset min-h-[36px] px-3.5 py-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm tabular-nums">8:00 PM</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Developer Contact -->
+      <section aria-labelledby="developer-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="developer-heading" data-design-text-token="title-md" class="font-body text-title-md text-light-on-background dark:text-dark-on-background">Developer Contact</h2>
+
+        <ul class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-secondary dark:text-dark-secondary text-[20px]" aria-hidden="true">code</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">KuralBot Studio</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Crafted for Tamil literature readers</span>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <a href="mailto:hello@kuralbot.app" class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md min-h-[60px] hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-light-secondary dark:text-dark-secondary text-[20px]" aria-hidden="true">mail</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Email Support</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-secondary dark:text-dark-secondary">hello@kuralbot.app</span>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </a>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant text-[20px]" aria-hidden="true">info</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">App Version</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">v1.0.0</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const choiceBtns = document.querySelectorAll('.theme-choice-btn');
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          root.classList.add('dark');
+        } else if (mode === 'light') {
+          root.classList.remove('dark');
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.classList.toggle('dark', prefersDark);
+        }
+        try { localStorage.setItem('kuralbot-theme', mode); } catch (e) {}
+
+        choiceBtns.forEach(function (btn) {
+          const active = btn.dataset.themeChoice === mode;
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          btn.classList.toggle('bg-light-surface', active);
+          btn.classList.toggle('dark:bg-dark-surface', active);
+        });
+      }
+
+      let savedTheme = 'light';
+      try {
+        savedTheme = localStorage.getItem('kuralbot-theme') || 'light';
+      } catch (e) {}
+      applyTheme(savedTheme);
+
+      choiceBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyTheme(btn.dataset.themeChoice);
+        });
+      });
+
+      const notifToggle = document.getElementById('notif-toggle');
+      const notifThumb = document.getElementById('notif-thumb');
+      const notifTimeRow = document.getElementById('notif-time-row');
+      const notifTimeInput = document.getElementById('notif-time-input');
+      let notifEnabled = true;
+
+      notifToggle.addEventListener('click', function () {
+        notifEnabled = !notifEnabled;
+        notifToggle.setAttribute('aria-checked', notifEnabled ? 'true' : 'false');
+        notifToggle.classList.toggle('bg-accent-mint', notifEnabled);
+        notifToggle.classList.toggle('bg-light-surface-container-high', !notifEnabled);
+        notifToggle.classList.toggle('dark:bg-dark-surface-container-high', !notifEnabled);
+        notifThumb.classList.toggle('translate-x-6', notifEnabled);
+        notifThumb.classList.toggle('translate-x-0', !notifEnabled);
+        notifTimeRow.classList.toggle('opacity-40', !notifEnabled);
+        notifTimeInput.disabled = !notifEnabled;
+      });
+
+      document.querySelectorAll('.time-preset').forEach(function (preset) {
+        preset.addEventListener('click', function () {
+          if (!notifEnabled) return;
+          notifTimeInput.value = preset.dataset.time;
+          document.querySelectorAll('.time-preset').forEach(function (p) {
+            const active = p === preset;
+            p.classList.toggle('bg-light-primary-container', active);
+            p.classList.toggle('dark:bg-dark-primary-container', active);
+            p.classList.toggle('text-light-on-primary-container', active);
+            p.classList.toggle('dark:text-dark-on-primary-container', active);
+            p.classList.toggle('bg-light-surface-container', !active);
+            p.classList.toggle('dark:bg-dark-surface-container', !active);
+            p.classList.toggle('text-light-on-surface-variant', !active);
+            p.classList.toggle('dark:text-dark-on-surface-variant', !active);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
