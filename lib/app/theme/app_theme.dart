@@ -71,26 +71,46 @@ abstract final class AppTheme {
   /// Dark theme for KuralBot.
   static ThemeData get dark => _buildTheme(_darkColorScheme, _darkScaffoldBg);
 
+  static final TextStyle _tamilKuralBase = GoogleFonts.notoSansTamil(
+    fontSize: 21,
+    fontWeight: FontWeight.w600,
+    height: 35 / 21,
+  );
+
+  static final TextStyle _tamilKuralSmBase = GoogleFonts.notoSansTamil(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    height: 28 / 17,
+  );
+
+  static final TextStyle _tamilTitleBase = GoogleFonts.notoSansTamil(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 28 / 18,
+  );
+
+  static final TextStyle _tamilBodyBase = GoogleFonts.notoSansTamil(
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    height: 26 / 15,
+  );
+
+  static final TextStyle _tamilLabelBase = GoogleFonts.notoSansTamil(
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    height: 20 / 13,
+  );
+
   /// Large Tamil couplet typography (21px / 35px line height).
   static TextStyle tamilKuralStyle(BuildContext context, {Color? color}) {
     final colorScheme = Theme.of(context).colorScheme;
-    return GoogleFonts.notoSansTamil(
-      fontSize: 21,
-      fontWeight: FontWeight.w600,
-      height: 35 / 21,
-      color: color ?? colorScheme.onSurface,
-    );
+    return _tamilKuralBase.copyWith(color: color ?? colorScheme.onSurface);
   }
 
   /// Compact Tamil couplet typography (17px / 28px line height).
   static TextStyle tamilKuralSmStyle(BuildContext context, {Color? color}) {
     final colorScheme = Theme.of(context).colorScheme;
-    return GoogleFonts.notoSansTamil(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      height: 28 / 17,
-      color: color ?? colorScheme.onSurface,
-    );
+    return _tamilKuralSmBase.copyWith(color: color ?? colorScheme.onSurface);
   }
 
   /// Backwards-compatible alias to [tamilKuralSmStyle].
@@ -100,34 +120,19 @@ abstract final class AppTheme {
   /// Tamil section/chapter title typography (18px / 28px line height).
   static TextStyle tamilTitleStyle(BuildContext context, {Color? color}) {
     final colorScheme = Theme.of(context).colorScheme;
-    return GoogleFonts.notoSansTamil(
-      fontSize: 18,
-      fontWeight: FontWeight.w600,
-      height: 28 / 18,
-      color: color ?? colorScheme.onSurface,
-    );
+    return _tamilTitleBase.copyWith(color: color ?? colorScheme.onSurface);
   }
 
   /// Tamil explanation/body typography (15px / 26px line height).
   static TextStyle tamilBodyStyle(BuildContext context, {Color? color}) {
     final colorScheme = Theme.of(context).colorScheme;
-    return GoogleFonts.notoSansTamil(
-      fontSize: 15,
-      fontWeight: FontWeight.w400,
-      height: 26 / 15,
-      color: color ?? colorScheme.onSurface,
-    );
+    return _tamilBodyBase.copyWith(color: color ?? colorScheme.onSurface);
   }
 
   /// Tamil metadata/label typography (13px / 20px line height).
   static TextStyle tamilLabelStyle(BuildContext context, {Color? color}) {
     final colorScheme = Theme.of(context).colorScheme;
-    return GoogleFonts.notoSansTamil(
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
-      height: 20 / 13,
-      color: color ?? colorScheme.onSurface,
-    );
+    return _tamilLabelBase.copyWith(color: color ?? colorScheme.onSurface);
   }
 
   /// Top mint atmosphere wash fading smoothly into the scaffold background.

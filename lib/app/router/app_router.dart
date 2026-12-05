@@ -473,9 +473,11 @@ class _AppShellState extends State<_AppShell>
 
     return Scaffold(
       extendBody: true,
-      body: NotificationListener<ScrollNotification>(
-        onNotification: _handleScrollNotification,
-        child: widget.navigationShell,
+      body: RepaintBoundary(
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _handleScrollNotification,
+          child: widget.navigationShell,
+        ),
       ),
       bottomNavigationBar: Stack(
         alignment: Alignment.bottomCenter,

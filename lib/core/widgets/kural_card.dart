@@ -32,8 +32,9 @@ class KuralCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final coupletStyle = AppTheme.tamilKuralSmStyle(context);
 
-    return Card(
-      elevation: 0,
+    return RepaintBoundary(
+      child: Card(
+        elevation: 0,
       color: colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
@@ -104,6 +105,7 @@ class KuralCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

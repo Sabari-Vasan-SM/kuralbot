@@ -57,64 +57,94 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         decoration: AppTheme.mintWashDecoration(context),
         child: SafeArea(
           bottom: false,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-            children: [
-              // Header
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Explore Kurals',
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize: 26,
-                            height: 32 / 26,
-                            letterSpacing: -0.3,
-                            fontWeight: FontWeight.w700,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Header
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Explore Kurals',
+                                  style: theme.textTheme.headlineMedium?.copyWith(
+                                    fontSize: 26,
+                                    height: 32 / 26,
+                                    letterSpacing: -0.3,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Explore all 1,330 couplets',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Explore all 1,330 couplets',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 12),
+                          const ProfileHeaderButton(),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  const ProfileHeaderButton(),
-                ],
+                ),
               ),
-              const SizedBox(height: 24),
 
               // Divisions + Chapters / Kurals
-              sectionsAsync.when(
-                loading: () => const Column(
-                  children: [
-                    SkeletonPulse(
-                      child: SkeletonBox(
-                        width: double.infinity,
-                        height: 60,
-                        borderRadius: 18,
+              ...sectionsAsync.when(
+                loading: () => [
+                  const SliverPadding(
+                    padding: EdgeInsets.fromLTRB(20, 0, 20, 120),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          SkeletonPulse(
+                            child: SkeletonBox(
+                              width: double.infinity,
+                              height: 60,
+                              borderRadius: 18,
+                            ),
+                          ),
+                          SizedBox(height: 24),
+                          ChaptersListSkeleton(),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 24),
-                    ChaptersListSkeleton(),
-                  ],
-                ),
-                error: (error, _) => ErrorView(
-                  message: 'Failed to load sections.',
-                  onRetry: () => ref.invalidate(sectionsProvider),
-                ),
+                  ),
+                ],
+                error: (error, _) => [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+                    sliver: SliverToBoxAdapter(
+                      child: ErrorView(
+                        message: 'Failed to load sections.',
+                        onRetry: () => ref.invalidate(sectionsProvider),
+                      ),
+                    ),
+                  ),
+                ],
                 data: (sections) {
                   if (sections.isEmpty) {
-                    return const ErrorView(message: 'No sections available.');
+                    return [
+                      const SliverPadding(
+                        padding: EdgeInsets.fromLTRB(20, 0, 20, 120),
+                        sliver: SliverToBoxAdapter(
+                          child: ErrorView(message: 'No sections available.'),
+                        ),
+                      ),
+                    ];
                   }
 
                   final activeSection = sections.firstWhere(
@@ -122,48 +152,177 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     orElse: () => sections.first,
                   );
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _SlidingDivisionSelector(
-                        sections: sections,
-                        selectedSectionId: activeSection.id,
-                        onSelected: (sectionId) {
-                          setState(() {
-                            _selectedSectionId = sectionId;
-                            _selectedChapter = null;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Chapters list or inline 10-Kural drill-down
-                      if (_selectedChapter == null)
-                        _ChaptersSection(
-                          section: activeSection,
-                          onChapterTap: (chapter) {
-                            setState(() {
-                              _selectedChapter = chapter;
-                            });
-                          },
-                        )
-                      else
-                        _ChapterKuralsSection(
-                          chapter: _selectedChapter!,
-                          onBack: () {
-                            setState(() {
-                              _selectedChapter = null;
-                            });
-                          },
+                  return [
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _SlidingDivisionSelector(
+                              sections: sections,
+                              selectedSectionId: activeSection.id,
+                              onSelected: (sectionId) {
+                                setState(() {
+                                  _selectedSectionId = sectionId;
+                                  _selectedChapter = null;
+                                });
+                              },
+                            ),
+                            const SizedBox(height: 24),
+                          ],
                         ),
-                    ],
-                  );
+                      ),
+                    ),
+                    if (_selectedChapter == null)
+                      ..._buildChaptersSlivers(
+                        context,
+                        ref,
+                        activeSection,
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+                        sliver: SliverToBoxAdapter(
+                          child: _ChapterKuralsSection(
+                            chapter: _selectedChapter!,
+                            onBack: () {
+                              setState(() {
+                                _selectedChapter = null;
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                  ];
                 },
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  List<Widget> _buildChaptersSlivers(
+    BuildContext context,
+    WidgetRef ref,
+    Section section,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final chaptersAsync = ref.watch(chaptersBySectionProvider(section.id));
+
+    return chaptersAsync.when(
+      loading: () => [
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 120),
+          sliver: SliverToBoxAdapter(child: ChaptersListSkeleton()),
+        ),
+      ],
+      error: (error, _) => [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+          sliver: SliverToBoxAdapter(
+            child: ErrorView(
+              message: 'Failed to load chapters.',
+              onRetry: () =>
+                  ref.invalidate(chaptersBySectionProvider(section.id)),
+            ),
+          ),
+        ),
+      ],
+      data: (chapters) {
+        if (chapters.isEmpty) {
+          return [
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 120),
+              sliver: SliverToBoxAdapter(
+                child: ErrorView(message: 'No chapters found for this section.'),
+              ),
+            ),
+          ];
+        }
+
+        return [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      section.ta.isNotEmpty ? section.ta : section.en,
+                      style: AppTheme.tamilTitleStyle(context),
+                    ),
+                    Text(
+                      '${chapters.length} Chapters',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.secondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+            sliver: SliverList.builder(
+              itemCount: chapters.length,
+              addAutomaticKeepAlives: false,
+              itemBuilder: (context, index) {
+                final chapter = chapters[index];
+                final isFirst = index == 0;
+                final isLast = index == chapters.length - 1;
+                final borderRadius = (isFirst || isLast)
+                    ? BorderRadius.vertical(
+                        top: isFirst ? const Radius.circular(24) : Radius.zero,
+                        bottom: isLast
+                            ? const Radius.circular(24)
+                            : Radius.zero,
+                      )
+                    : BorderRadius.zero;
+
+                final row = _ChapterRow(
+                  chapter: chapter,
+                  onTap: () {
+                    setState(() {
+                      _selectedChapter = chapter;
+                    });
+                  },
+                );
+
+                return RepaintBoundary(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface,
+                      borderRadius: borderRadius,
+                      border: Border(
+                        left: BorderSide(color: colorScheme.outlineVariant),
+                        right: BorderSide(color: colorScheme.outlineVariant),
+                        top: isFirst
+                            ? BorderSide(color: colorScheme.outlineVariant)
+                            : BorderSide.none,
+                        bottom: BorderSide(color: colorScheme.outlineVariant),
+                      ),
+                    ),
+                    child: (isFirst || isLast)
+                        ? ClipRRect(
+                            borderRadius: borderRadius,
+                            child: row,
+                          )
+                        : row,
+                  ),
+                );
+              },
+            ),
+          ),
+        ];
+      },
     );
   }
 }
@@ -290,83 +449,6 @@ class _SlidingDivisionSelector extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ChaptersSection extends ConsumerWidget {
-  const _ChaptersSection({
-    required this.section,
-    required this.onChapterTap,
-  });
-
-  final Section section;
-  final ValueChanged<Chapter> onChapterTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final chaptersAsync = ref.watch(chaptersBySectionProvider(section.id));
-
-    return chaptersAsync.when(
-      loading: () => const ChaptersListSkeleton(),
-      error: (error, _) => ErrorView(
-        message: 'Failed to load chapters.',
-        onRetry: () => ref.invalidate(chaptersBySectionProvider(section.id)),
-      ),
-      data: (chapters) {
-        if (chapters.isEmpty) {
-          return const ErrorView(message: 'No chapters found for this section.');
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  section.ta.isNotEmpty ? section.ta : section.en,
-                  style: AppTheme.tamilTitleStyle(context),
-                ),
-                Text(
-                  '${chapters.length} Chapters',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.secondary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: colorScheme.outlineVariant),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (var i = 0; i < chapters.length; i++) ...[
-                    _ChapterRow(
-                      chapter: chapters[i],
-                      onTap: () => onChapterTap(chapters[i]),
-                    ),
-                    if (i < chapters.length - 1)
-                      Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: colorScheme.outlineVariant,
-                      ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

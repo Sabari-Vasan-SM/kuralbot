@@ -26,7 +26,7 @@ class VariableBlur extends StatelessWidget {
     this.dimmingTintColor,
     this.dimmingAlpha = 0.72,
     this.dimmingFullColorInset = 0.35,
-    this.steps = 4,
+    this.steps = 2,
   });
 
   final VariableBlurDirection direction;
@@ -56,7 +56,7 @@ class VariableBlur extends StatelessWidget {
     final clampedInset = blurMaximumRadiusInset.clamp(0.0, 0.85);
     final clampedDimInset = dimmingFullColorInset.clamp(0.0, 0.95);
     final clampedAlpha = dimmingAlpha.clamp(0.0, 1.0);
-    final bandCount = steps.clamp(2, 10);
+    final bandCount = steps.clamp(1, 6);
 
     // Distribute per-band sigma so compounding bands reach ~maximumBlurRadius
     // at the outer edge while starting gently near the clear edge.
@@ -130,7 +130,7 @@ class VariableBlur extends StatelessWidget {
     // Fraction of totalHeight covered by this band from the outer edge.
     // Band 0 covers 100%, last band covers `max(inset, 1 / bandCount)`.
     final minFraction = inset > 0 ? inset : (1.0 / bandCount);
-    final t = index / (bandCount - 1);
+    final t = bandCount <= 1 ? 1.0 : index / (bandCount - 1);
     final fraction = 1.0 - t * (1.0 - minFraction);
     final bandHeight = totalHeight * fraction;
 

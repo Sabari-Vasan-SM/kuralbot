@@ -36,13 +36,15 @@ class KuralBotApp extends ConsumerWidget {
                 left: 0,
                 right: 0,
                 height: topPadding + 10,
-                child: VariableBlur(
-                  direction: VariableBlurDirection.down,
-                  maximumBlurRadius: 16,
-                  blurMaximumRadiusInset: 0.45,
-                  dimmingTintColor: tint,
-                  dimmingAlpha: 0.68,
-                  dimmingFullColorInset: 0.45,
+                child: RepaintBoundary(
+                  child: VariableBlur(
+                    direction: VariableBlurDirection.down,
+                    maximumBlurRadius: 14,
+                    blurMaximumRadiusInset: 0.45,
+                    dimmingTintColor: tint,
+                    dimmingAlpha: 0.68,
+                    dimmingFullColorInset: 0.45,
+                  ),
                 ),
               ),
           ],
